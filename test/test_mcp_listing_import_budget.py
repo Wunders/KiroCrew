@@ -183,11 +183,14 @@ FORBIDDEN_BEFORE_THE_LIST = (
 #: its reads of a carried command into the owner ``security.argv_floor_git_tar_carried``,
 #: which the facade imports with the rest of its owners; the module count rose by that one
 #: file and nothing new loads.
+#: Raised by 1 for each server: ``security.shell_normalizer_glue``, the sibling module that
+#: pads a control operator glued before an assignment, loads with the shell reader on every
+#: server, ``mcp-core`` included; that one file is the whole rise.
 PACKAGE_MODULE_CEILING = {
-    "mcp-core": 517,
-    "mcp-cron": 381,
-    "mcp-guide": 375,
-    "mcp-mate": 378,
+    "mcp-core": 518,
+    "mcp-cron": 382,
+    "mcp-guide": 376,
+    "mcp-mate": 379,
 }
 
 #: The modules that read the two live values in the spawn tools' descriptions. They are
