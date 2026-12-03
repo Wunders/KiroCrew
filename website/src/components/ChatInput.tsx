@@ -286,6 +286,7 @@ function ChatInput({
   connected = true,
   onOptimizeResult,
   onOptimizingChange,
+  onCloseSidePanel,
 }: ChatInputProps) {
   // Under a `<Composer draft>` root the text arrives through the root's store,
   // subscribed HERE, so a keystroke re-renders this composer and not its host.
@@ -750,7 +751,7 @@ function ChatInput({
   // running turn; the Stop button does.
   const composerEscape = useComposerOptimizeEscape({
     anyPickerOpenRef, voiceRecording, voiceDrainCancellable, hasApproval, approvalNudgeActive,
-    optimizingRef, onCancelOptimize: cancelOptimize,
+    optimizingRef, onCancelOptimize: cancelOptimize, onCloseSidePanel,
   })
   // While an optimize runs the rich-text editor is not editable, so Lexical
   // drops key events and its Escape command never fires (issue #22470). This

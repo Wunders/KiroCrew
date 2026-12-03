@@ -6964,6 +6964,23 @@ panel's hooks run in the same order as when their statements were inline.
 facade's exports as the owners' own bindings, that no owner imports the facade,
 that no other source module imports an owner, and where the sizing hook is called.
 
+**Closing the chat side panel with Escape** — the panel closes on Escape from
+inside its views, and a bare Escape in the main chat's message box also closes
+it, last: the composer's Escape gate (`optimizeEscape.ts`) first yields to IME
+composition, an Escape that stopped voice read-back, an open picker, a dictation,
+an approval, an open dialog or `[data-escape-owner]` surface (the file preview,
+the chat search) and cancels an in-flight optimize; only a press none of them
+took and nothing marked `defaultPrevented` closes the panel, through the same
+close as the strip's close control, and the gate then marks it
+`defaultPrevented`. While the welcome screen's previous-chat suggestions show,
+the main chat passes no close, so that Escape only dismisses them. The page's hint, link
+card, redaction details card and phone nav drawer skip that press and close on
+the next one; the redaction hover preview and the selection toolbar still hide
+on it, and a notification card stays. Only the main chat page passes the close, and only
+while the panel is open, in the desktop column and the narrow-window overlay;
+the side chat, the Bots page and Split View composers do not. Escape still never
+stops a turn.
+
 ### Composer file uploads
 
 `POST /api/upload/file` accepts at most 20 files per request. Images and

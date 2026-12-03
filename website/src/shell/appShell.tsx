@@ -1068,7 +1068,7 @@ export function useAppShell() {
   // full-screen tab stop never appears in the tab order).
   useEffect(() => {
     if (!isMobile || mobileNavPhase !== 'open') return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeMobileNavDrawer() }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) closeMobileNavDrawer() }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [isMobile, mobileNavPhase, closeMobileNavDrawer])

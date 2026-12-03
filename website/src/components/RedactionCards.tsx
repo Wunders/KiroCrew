@@ -240,7 +240,7 @@ export function RedactionProvider({ credentials, blockedLinks, slotKey, replyKey
   const hidden = useLocalCrewHidden()
   useEffect(() => {
     if (openId === null || hidden) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) close() }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [openId, close, hidden])

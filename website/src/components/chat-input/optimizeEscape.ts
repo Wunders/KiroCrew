@@ -9,7 +9,8 @@ import { escapeStoppedSpeech } from '../../utils/speechStopKey'
    keydown (keyboard.ts), the rich-text editor's Escape command
    (LexicalComposerInput), and the composer's Escape-stack layer, which answers
    while an optimize locks the rich-text editor and it drops keys. The gate
-   yields to whatever else in the composer owns Escape first. */
+   yields to whatever else in the composer owns Escape first. Last, when
+   nothing else took the press, it closes the main chat's open side panel. */
 
 /** The part of an Escape keydown the gate reads. Both React's synthetic event
  *  (textarea) and the native event Lexical hands its Escape command fit it. */
@@ -27,7 +28,7 @@ export interface ComposerEscapeContext {
 /** Run on a bare Escape. Returns true when the gate claimed the key. */
 export type ComposerEscapeKey = (e: ComposerEscapeEvent, key: ComposerEscapeContext) => boolean
 
-export function useComposerOptimizeEscape({ anyPickerOpenRef, voiceRecording, voiceDrainCancellable, hasApproval, approvalNudgeActive, optimizingRef, onCancelOptimize }: {
+export function useComposerOptimizeEscape({ anyPickerOpenRef, voiceRecording, voiceDrainCancellable, hasApproval, approvalNudgeActive, optimizingRef, onCancelOptimize, onCloseSidePanel }: {
   /** Any trigger picker (/ @ $ path) is open: it owns Escape to close. */
   anyPickerOpenRef: React.RefObject<boolean>
   /** A dictation is recording or draining: voice.ts owns Escape to discard. */
@@ -40,6 +41,9 @@ export function useComposerOptimizeEscape({ anyPickerOpenRef, voiceRecording, vo
   /** A prompt optimize is in flight. */
   optimizingRef?: React.RefObject<boolean>
   onCancelOptimize?: () => void
+  /** Set only while the main chat's side panel is open: an unclaimed Escape
+   *  closes it. */
+  onCloseSidePanel?: () => void
 }): ComposerEscapeKey {
   return useCallback((e: ComposerEscapeEvent, { native, composing }: ComposerEscapeContext): boolean => {
     // Escape that only cancels an IME candidate window, or that already
@@ -49,9 +53,15 @@ export function useComposerOptimizeEscape({ anyPickerOpenRef, voiceRecording, vo
     if (voiceRecording || voiceDrainCancellable) return false
     if (hasApproval || approvalNudgeActive) return false
     if (anotherEscapeOwnerIsOpen()) return false
-    if (!optimizingRef?.current || !onCancelOptimize) return false
+    if (optimizingRef?.current) {
+      if (!onCancelOptimize) return false
+      e.preventDefault()
+      onCancelOptimize()
+      return true
+    }
+    if (!onCloseSidePanel || native.defaultPrevented) return false
+    onCloseSidePanel()
     e.preventDefault()
-    onCancelOptimize()
     return true
-  }, [anyPickerOpenRef, voiceRecording, voiceDrainCancellable, hasApproval, approvalNudgeActive, optimizingRef, onCancelOptimize])
+  }, [anyPickerOpenRef, voiceRecording, voiceDrainCancellable, hasApproval, approvalNudgeActive, optimizingRef, onCancelOptimize, onCloseSidePanel])
 }
