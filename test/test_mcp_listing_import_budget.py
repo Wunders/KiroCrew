@@ -183,11 +183,15 @@ FORBIDDEN_BEFORE_THE_LIST = (
 #: its reads of a carried command into the owner ``security.argv_floor_git_tar_carried``,
 #: which the facade imports with the rest of its owners; the module count rose by that one
 #: file and nothing new loads.
+#: Raised by 1 for each server: the git/tar floor asks the new owner
+#: ``security.argv_floor_git_tar_local_forms`` whether a typed line is made wholly of a few
+#: fixed local forms, and the facade imports it with the rest of its owners; the module
+#: count rose by that one file, which imports only ``re``.
 PACKAGE_MODULE_CEILING = {
-    "mcp-core": 517,
-    "mcp-cron": 381,
-    "mcp-guide": 375,
-    "mcp-mate": 378,
+    "mcp-core": 518,
+    "mcp-cron": 382,
+    "mcp-guide": 376,
+    "mcp-mate": 379,
 }
 
 #: The modules that read the two live values in the spawn tools' descriptions. They are
