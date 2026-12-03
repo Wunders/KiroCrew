@@ -32,6 +32,18 @@ if TYPE_CHECKING:
 #: The dispatcher's one logger, named for the facade module operators filter on.
 logger = logging.getLogger("kiro_crew.telegram.transport_dispatch")
 
+#: Nonces of prompts held for a backend guard (``subagent_backend_guards``): approve
+#: or deny only, so a Trust press on one makes no standing grant
+#: (``callbacks.on_callback``). Insertion-ordered and bounded; a nonce leaves when
+#: its wait ends.
+ONE_TIME_NONCES: dict[str, None] = {}
+_ONE_TIME_CAP = 1024
+
+
+def held_for_one_time(nonce: str) -> bool:
+    """Whether the prompt behind *nonce* offers approve and deny only."""
+    return nonce in ONE_TIME_NONCES
+
 
 async def deliver_spawn_approval(
     self: TelegramDispatcher, request_id: str, description: str, parent_session_key: str
@@ -100,21 +112,25 @@ async def deliver_spawn_approval(
     # end-of-turn sweep can land while this coroutine is still in the send.
     # Claiming the window here keeps the sweep off a prompt the operator is
     # looking at; every exit path below releases the claim.
+    from kiro_crew import mate_held_rules
+    from kiro_crew.subagent_backend_guards import guard_hold_in
+
+    # A start held for a backend guard offers approve or deny only: no standing grant.
+    one_time = guard_hold_in(mate_held_rules.current_held()) is not None
+    if one_time:
+        ONE_TIME_NONCES[nonce] = None
+        while len(ONE_TIME_NONCES) > _ONE_TIME_CAP:
+            ONE_TIME_NONCES.pop(next(iter(ONE_TIME_NONCES)))
     facade.TelegramApprovalDecider.arm(key, nonce, detached=True)
-    keyboard = {
-        "inline_keyboard": [
-            [
-                {"text": "✅ Approve", "callback_data": f"a:{rid}:{nonce}:1"},
-                {"text": "🚫 Deny", "callback_data": f"a:{rid}:{nonce}:0"},
-            ],
-            [
-                {
-                    "text": "🤝 Trust this conversation",
-                    "callback_data": f"a:{rid}:{nonce}:t",
-                }
-            ],
+    rows: list[list[dict[str, str]]] = [
+        [
+            {"text": "✅ Approve", "callback_data": f"a:{rid}:{nonce}:1"},
+            {"text": "🚫 Deny", "callback_data": f"a:{rid}:{nonce}:0"},
         ]
-    }
+    ]
+    if not one_time:
+        rows.append([{"text": "🤝 Trust this conversation", "callback_data": f"a:{rid}:{nonce}:t"}])
+    keyboard = {"inline_keyboard": rows}
     # The upstream literal scan cannot see credentials split by invisible
     # format characters. Redact the rendered form before HTML escaping, which
     # preserves those characters. Keep the destination check after this pass.
@@ -169,7 +185,10 @@ async def deliver_spawn_approval(
 
     decider = facade.TelegramApprovalDecider(session_key=session_key)
     event = SimpleNamespace(request_id=rid)
-    approved = bool(await decider(event))
+    try:
+        approved = bool(await decider(event))
+    finally:
+        ONE_TIME_NONCES.pop(nonce, None)
     if not approved and decider.last_deny_cause == DENY_CAUSE_APPROVAL_TIMEOUT:
         # Nobody pressed. An elapsed wait is a deny-by-default except when
         # AUTHORIZATION ended during it; reporting ``False`` then would refuse
