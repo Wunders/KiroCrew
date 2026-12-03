@@ -105,8 +105,9 @@ describe('useComposerDockMetrics pane and dock variables', () => {
     expect(dockVar(CHAT_DOCK_REST_VAR)).toBe('90px')
   })
 
-  it('caps a card at the pane less the rest of the dock and a strip of conversation, never at nothing', () => {
-    // Both variables the hook publishes, each with a fallback, and a floor above zero.
-    expect(DOCK_CARD_MAX_H).toMatch(new RegExp(`^max-h-\\[max\\([1-9]\\d*rem,calc\\(var\\(${CHAT_PANE_HEIGHT_VAR},100svh\\)_-_var\\(${CHAT_DOCK_REST_VAR},\\d+rem\\)_-_\\d+rem\\)\\)\\]$`))
+  it('caps a card at half the window or at what the pane has left, whichever is smaller, never at nothing', () => {
+    // A floor above zero, then the smaller of half the small viewport and the pane's
+    // remainder, which reads both variables the hook publishes, each with a fallback.
+    expect(DOCK_CARD_MAX_H).toMatch(new RegExp(`^max-h-\\[max\\([1-9]\\d*rem,min\\(50svh,calc\\(var\\(${CHAT_PANE_HEIGHT_VAR},100svh\\)_-_var\\(${CHAT_DOCK_REST_VAR},\\d+rem\\)_-_\\d+rem\\)\\)\\)\\]$`))
   })
 })

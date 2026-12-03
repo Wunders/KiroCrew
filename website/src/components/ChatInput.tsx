@@ -8,7 +8,7 @@ import QuoteCard from '../pages/chat/QuoteCard'
 import CopyBranchButton from './CopyBranchButton'
 import ProjectAwsProfileStatus from './ProjectAwsProfile'
 import { useSlotRemoteEnvironment } from './sessionEnvironmentHooks'
-import { OverrideScrollBox } from './chat-input/OverrideScrollBox'
+import { OverrideMirrorBox } from './chat-input/OverrideScrollBox'
 import { ApprovalActions } from './chat-input/ApprovalActions'
 import { DOCK_CARD_ATTR, DOCK_CARD_MAX_H } from '../pages/chat/composerDockMetrics'
 import { DenyOverrideWarning } from './DenyOverrideDropdown'
@@ -383,7 +383,7 @@ function ChatInput({
     approvalDenyRule, approvalDenyDetail, approvalDenyFamily, approvalDenyCommand,
     approvalLabelRaw, approvalToolCallId, approvalPurpose, approvalTs, approvalLabel, approvalRaisedBy, approvalSubagentTask, approvalAskedBySubagent, showGhost, showInChat,
   } = approval
-  const GhostScrollBox = approvalDenyRule ? OverrideScrollBox : 'div'
+  const GhostScrollBox = approvalDenyRule ? OverrideMirrorBox : 'div'
   const activeSlot = slotId
   // Read the composer-spellcheck preference here rather than as a prop, so every
   // render site of this component honours it and none can forget to pass it.
@@ -1136,9 +1136,9 @@ function ChatInput({
                           exit={{ height: 0, opacity: 0, y: -6 }}
                           transition={{ type: 'spring', damping: 24, stiffness: 280, mass: 0.7 }}
                           style={{ overflow: 'hidden' }}
-                          className="flex flex-col min-h-0"
+                          className="flex flex-col min-h-0 shrink-[999]"
                       >
-                          <GhostScrollBox className="px-3.5 pt-2.5 pb-1" data-testid="approval-ghost-scroll">
+                          <GhostScrollBox className="peer px-3.5 pt-2.5 pb-1" data-testid="approval-ghost-scroll">
                               <div className="inline-flex items-start gap-1 text-[13px] font-mono px-2 py-0.5">
                                   <Lock size={12} className="text-warn shrink-0" style={{ marginTop: '3px' }} />
                                   <span className="text-muted break-words min-w-0 line-clamp-2">{approvalLabel}</span><RaisedBy name={approvalRaisedBy} />
@@ -1161,7 +1161,7 @@ function ChatInput({
                                   payloadTabStop={!!approvalDenyRule}
                               />
                           </GhostScrollBox>
-                          <div className="mx-3.5 h-px shrink-0 bg-[color-mix(in_srgb,var(--warn)_25%,transparent)]" />
+                          <div className="mx-3.5 h-px shrink-0 bg-[color-mix(in_srgb,var(--warn)_25%,transparent)] peer-[.invisible]:invisible" />
                       </motion.div>
                   )}
               </AnimatePresence>

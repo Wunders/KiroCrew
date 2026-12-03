@@ -288,18 +288,78 @@ describe('ChatInput security-rule override card', () => {
     expect(payload).toHaveClass('focus-visible:outline-offset-[-2px]')
   })
 
+  it('gives the mirror up first in a capped card, so the warning that holds the refused command keeps its room', async () => {
+    renderWithProviders(<ChatInput {...defaultProps} />, { store: createTestStore(longCard()) })
+    await findPayload()
+    expect(screen.getByTestId('approval-ghost-scroll').parentElement).toHaveClass('shrink-[999]')
+    const card = screen.getByTestId('approval-card')
+    for (let el: HTMLElement | null = screen.getByTestId('deny-override-warning'); el && el !== card; el = el.parentElement) {
+      expect(el).not.toHaveClass('shrink-[999]')
+    }
+  })
+
+  // An observer that delivers only when the test says so, with the content box it is given.
+  function installManualResizeObserver() {
+    const watched: { target: Element; cb: ResizeObserverCallback; ro: ResizeObserver }[] = []
+    class ManualResizeObserver {
+      constructor(private cb: ResizeObserverCallback) {}
+      observe(target: Element) { watched.push({ target, cb: this.cb, ro: this as unknown as ResizeObserver }) }
+      unobserve() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('ResizeObserver', ManualResizeObserver)
+    return (target: Element, height: number) => act(() => {
+      for (const w of watched) if (w.target === target) w.cb([{ target, contentRect: { height } } as unknown as ResizeObserverEntry], w.ro)
+    })
+  }
+
+  it('takes a mirror with less than a line left out of the tab order and draws nothing of it, and never does so to the warning', async () => {
+    const resize = installManualResizeObserver()
+    try {
+      renderWithProviders(<ChatInput {...defaultProps} />, { store: createTestStore(longCard()) })
+      await findPayload()
+      const mirror = screen.getByTestId('approval-ghost-scroll')
+      const warning = screen.getByTestId('deny-override-warning')
+      expect(mirror).not.toHaveAttribute('inert')
+      for (const sliver of [0, 19]) {
+        resize(mirror, sliver)
+        expect(mirror).toHaveAttribute('inert')
+        expect(mirror).toHaveClass('invisible')
+      }
+      // The rule under the mirror goes with it, or it would underline an empty band.
+      expect(mirror).toHaveClass('peer')
+      expect(mirror.nextElementSibling).toHaveClass('peer-[.invisible]:invisible')
+      resize(mirror, 20)
+      expect(mirror).not.toHaveAttribute('inert')
+      expect(mirror).not.toHaveClass('invisible')
+      resize(warning, 0)
+      expect(warning).not.toHaveAttribute('inert')
+      expect(warning).not.toHaveClass('invisible')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('leaves an ordinary approval card as it was: no cap, no scrolling mirror, no added tab stop', async () => {
     const state = longCard()
     const meta = (state.chat!.messages as unknown as { meta: Record<string, unknown> }[])[1].meta
     for (const key of Object.keys(meta)) if (key.startsWith('deny_override_')) delete meta[key]
-    renderWithProviders(<ChatInput {...defaultProps} />, { store: createTestStore(state) })
-    const payload = await findPayload()
-    expect(payload).not.toHaveAttribute('tabindex')
-    const mirror = screen.getByTestId('approval-ghost-scroll')
-    expect(mirror).not.toHaveClass('overflow-y-auto')
-    measureScroll(mirror, 200)
-    expect(mirror).not.toHaveClass(MORE_BELOW_MASK)
-    expect(screen.getByTestId('approval-card')).not.toHaveClass(DOCK_CARD_MAX_H)
-    expect(screen.getByTestId('approval-card')).not.toHaveClass('flex-col')
+    const resize = installManualResizeObserver()
+    try {
+      renderWithProviders(<ChatInput {...defaultProps} />, { store: createTestStore(state) })
+      const payload = await findPayload()
+      expect(payload).not.toHaveAttribute('tabindex')
+      const mirror = screen.getByTestId('approval-ghost-scroll')
+      expect(mirror).not.toHaveClass('overflow-y-auto')
+      measureScroll(mirror, 200)
+      expect(mirror).not.toHaveClass(MORE_BELOW_MASK)
+      resize(mirror, 0)
+      expect(mirror).not.toHaveAttribute('inert')
+      expect(mirror).not.toHaveClass('invisible')
+      expect(screen.getByTestId('approval-card')).not.toHaveClass(DOCK_CARD_MAX_H)
+      expect(screen.getByTestId('approval-card')).not.toHaveClass('flex-col')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
