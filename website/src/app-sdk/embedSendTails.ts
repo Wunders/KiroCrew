@@ -37,6 +37,8 @@ export interface SendTail {
   content: string
   /** The client-minted id stamped on the wire (`meta.sendId`). */
   sendId: string
+  /** The slot whose composer draft holds this record's restored text. */
+  slot?: string
   /** The text this record handed back to the composer and the composer value
    *  just before and after that restore, so proven delivery can take exactly
    *  this text back out. Absent for a chip send, which never consumed the
