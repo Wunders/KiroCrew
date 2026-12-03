@@ -87,6 +87,9 @@ PAGE_REQUEST_METHOD = "page_request_origin"
 REASON_PAGE_REQUEST = "page_request"
 #: The ``via`` of a sign for a host the tab's page moved to by itself.
 VIA_PAGE_MOVE = "page_move"
+#: Outcome key, never shown to the agent: this sign replaced one that started at the
+#: origin, with the host's own sign-in URL (``sign_in._reopen`` counts it once).
+UPGRADE = "upgrade"
 #: The resource types of a page's own request (``fetch``, ``XMLHttpRequest``).
 _PAGE_REQUEST_TYPES = frozenset({"Fetch", "XHR"})
 
@@ -401,6 +404,12 @@ class SignInGuard:
     _ops: dict[str, int] = field(default_factory=dict)
     _new_tabs: list[str] = field(default_factory=list)
     _signed: dict[tuple[str, str], float] = field(default_factory=dict)
+    #: When the provider was last asked for each (context, host) with that host's own
+    #: sign-in URL, answered or not, moved to the sign's time when it signs. Inside the
+    #: renew window a sign that started at the origin (a page's own request, a URL the
+    #: page built) holds off another of its kind but lets one such ask through, the
+    #: step it never ran; this time is what allows only one, whichever finishes last.
+    _url_asked: dict[tuple[str, str], float] = field(default_factory=dict)
     #: When a page's own request last asked the provider for each (context, host),
     #: signed or not: a page that retries every few seconds asks at most once a window.
     _page_asked: dict[tuple[str, str], float] = field(default_factory=dict)
@@ -980,14 +989,29 @@ class SignInGuard:
             return {**told, "reason": "origin_not_requested"}
         if moved:
             told["via"] = VIA_PAGE_MOVE
-        signed_at = self._signed.get((context, host))
-        if signed_at is not None and time.monotonic() - signed_at < RENEW_WINDOW_S:
-            return {**told, "reason": "still_redirected"}
-        generation = self.generation
         # A script that went to the sign-in host itself built that URL, and so did a host
         # off the lists: a provider that can start at the origin is never handed it. A
         # listed host's own 3xx ``Location`` is.
         built = can_start and (event.get("responseStatusCode") is None or not listed)
+        carries_url = bool(sign_in_url) and not built
+        # The renew window stops the sign -> re-open -> bounce loop: inside it the
+        # gateway's own re-open asks the provider for a host at most once, plus one ask
+        # that replaces a sign that started at the origin, with the host's own sign-in
+        # URL (a step the earlier sign never ran). The upgrade is spent before the
+        # provider answers, so a refusal or a sign finishing later grants no second one;
+        # any URL-bearing sign that signs spends it too, from its own time.
+        now = time.monotonic()
+        signed_at = self._signed.get(key)
+        in_window = signed_at is not None and now - signed_at < RENEW_WINDOW_S
+        url_asked = now - self._url_asked.get(key, -RENEW_WINDOW_S) < RENEW_WINDOW_S
+        upgrade = in_window and carries_url and not url_asked
+        if in_window and not upgrade:
+            return {**told, "reason": "still_redirected"}
+        if upgrade:
+            # Spent before the provider answers. A URL-bearing ask outside a window
+            # spends nothing unless it signs (below).
+            self._url_asked[key] = now
+        generation = self.generation
         cookies, reason, message = await self._ask(
             target_id,
             context,
@@ -1010,9 +1034,14 @@ class SignInGuard:
             return {**told, "reason": "other"}
         if not await self._write(context, cookies, host):
             return {**told, "reason": "readback_missing"}
-        self._signed[(context, host)] = time.monotonic()
+        self._signed[key] = time.monotonic()
+        if carries_url:
+            # Its window runs from the sign, as every sign's does, not from the ask.
+            self._url_asked[key] = self._signed[key]
         await self.sweep()
-        return {**told, "outcome": OUTCOME_SIGNED_IN, "reason": None, "count": len(cookies)}
+        signed = {**told, "outcome": OUTCOME_SIGNED_IN, "reason": None, "count": len(cookies)}
+        # Internal: the op's re-open counts an upgraded host as newly signed, once.
+        return {**signed, UPGRADE: True} if upgrade else signed
 
     def _gate_allows(self, target_id: str, url: str) -> bool:
         """The tab caller's URL gate on *url*; no gate recorded is the op route's own."""
@@ -1388,6 +1417,7 @@ def told(outcomes: list[dict[str, Any]]) -> dict[str, Any] | None:
     last = dict((signs or outcomes)[-1])
     last.pop("count", None)
     last.pop("during_navigate", None)
+    last.pop(UPGRADE, None)
     reason = last.get("reason")
     if reason:
         last["note"] = last.pop("message", None) or REASON_TEXT.get(reason, REASON_TEXT["other"])
@@ -1428,6 +1458,7 @@ __all__ = [
     "REASON_TEXT",
     "SIGN_METHOD",
     "SignInGuard",
+    "UPGRADE",
     "classify",
     "declared_hosts",
     "fence",

@@ -129,6 +129,14 @@ def _reruns(outcomes: list[dict[str, Any]]) -> set[str]:
     }
 
 
+def _upgrades(outcomes: list[dict[str, Any]]) -> set[str]:
+    """The hosts among :func:`_reruns` whose sign replaced one that started at the
+    origin, with the host's own sign-in URL: signed before, yet new progress."""
+    return {str(o.get("host")) for o in outcomes if o.get(sign_in_guard.UPGRADE)} & _reruns(
+        outcomes
+    )
+
+
 async def _reopen(
     ctx: harness_ops.OpContext,
     guard: Any,
@@ -140,12 +148,15 @@ async def _reopen(
     """Open *url* again after a sign, and again after each re-open during which a
     host not signed before it signed (a page that moved to another site, an API host
     it named), at most :data:`REOPENS_MAX` times and only while a whole re-open fits
-    before *deadline*. A sign the last re-open got is reported ``nav_failed``."""
+    before *deadline*. A host signed before that is upgraded during a re-open (its own
+    sign-in URL after a sign that started at the origin) counts as new, once. A sign
+    the last re-open got is reported ``nav_failed``."""
     loop = asyncio.get_running_loop()
     host = sign_in_guard.host_of(url)
     seen = {
         str(o.get("host")) for o in outcomes if o.get("outcome") == sign_in_guard.OUTCOME_SIGNED_IN
     }
+    upgraded = _upgrades(outcomes)
     outcomes = list(outcomes)
     result: dict[str, Any] = {}
     for count in range(1, REOPENS_MAX + 1):
@@ -161,7 +172,8 @@ async def _reopen(
         await guard.settle(target, max(0.0, deadline - loop.time()))
         await _late_signs(guard, target, loaded, started, deadline)
         got = guard.take(target)
-        fresh = _reruns(got) - seen
+        ups = _upgrades(got) - upgraded
+        fresh = (_reruns(got) - seen) | ups
         again = (
             bool(fresh)
             and count < REOPENS_MAX
@@ -180,6 +192,7 @@ async def _reopen(
         if not again:
             break
         seen |= fresh
+        upgraded |= ups
     return result, outcomes
 
 

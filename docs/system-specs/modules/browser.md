@@ -675,7 +675,25 @@ the same op outranks it. A frame's request is not reported. The sign is
 registered before its request is answered, so the op that waits for it
 (`settle`) always sees it. One sign runs per context and host; a host
 signed under 30 s ago that bounces again is not signed again
-(`still_redirected`); a second tab that bounces for the same host meanwhile waits
+(`still_redirected`), with one exception: when that earlier sign started at the
+origin with no sign-in URL (a page's own request, or a URL the page built), one bounce
+per window that carries the host's own sign-in URL is still asked for, since the
+earlier sign never ran that step (an upgrade). What the window guarantees: inside
+one 30 s window the gateway's own re-opens cause at most one provider call per host,
+plus that one upgrade, so the upgrade adds no new unbounded sign -> re-open ->
+bounce loop. It does not end the loop a window cannot see: a site that bounces again
+more than 30 s after its sign is signed and re-opened about every 30 s
+(kirodotdev/KiroCrew#46530), and on a site that signs through a signer each such
+cycle can make two provider calls instead of one.
+The upgrade is spent before the provider answers, and any URL-bearing sign that
+signs spends it from its own time, so a refusal or a sign that finishes later grants
+no second upgrade; a URL-bearing ask refused while no window is open spends nothing.
+It is not a fixed count of provider calls: a page request and a page-built
+navigation can each start once from the origin before the upgrade, so three calls
+in one window are possible, each kind at most once while its sign succeeds, and the
+upgrade earns an agent's `navigate` at most one more re-open per host (below). A
+refused sign opens no window, so outside one a page's own next bounce asks again,
+as before (`test_browser_sign_in_renew_window.py`); a second tab that bounces for the same host meanwhile waits
 on that sign and is opened again with it. The provider gets the origin, the sign-in URL (empty, with
 `target.reason` `page_request`, when the page built it: a script that went to the
 sign-in host itself, for a provider that has `page_request_origin`) and the site's
@@ -708,7 +726,9 @@ the agent gets a judged landing; only a sign whose bounce happened during that
 navigate, or a page request's sign that started and succeeded during it, re-runs
 it, never a renewal already in flight. After a re-open it re-runs again only when a
 host not signed before that re-open signed during it (a second site its redirect
-led to, a host the re-opened page moved to, an API host it names), at most
+led to, a host the re-opened page moved to, an API host it names), or a host signed
+before was upgraded during it (above; the guard marks that outcome, and each host
+counts so once per navigate), at most
 `sign_in.REOPENS_MAX` (3) re-opens per navigate, and only while a whole re-open
 (`SIGN_IN_NAV_S`) still fits in the route's sign-in budget
 (`budgets.SIGN_IN_WORST_S`, counted from the op's end; each wait for a sign is cut
