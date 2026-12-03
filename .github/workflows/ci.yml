@@ -2047,7 +2047,7 @@ jobs:
             --file-shards "$SHARD_COUNT" --file-shard ${{ matrix.group }} \
             --file-shard-pins scripts/ci_file_shard_pins.txt \
             --cov=kiro_crew --cov=sage_lib \
-            --cov=src/kiro_crew/apps/builtins/aws_control/crew/packaging \
+            --cov=src/kiro_crew/crew_packaging \
             --cov=src/kiro_crew/apps/builtins/code_review_sage/tests \
             --cov-report= 2>&1 | tee "$COVERAGE_LOG"
           python scripts/ci/coverage_core.py check "$COVERAGE_LOG"
@@ -2078,7 +2078,7 @@ jobs:
         run: |
           python3 scripts/ci_main_red_skip.py measure -q -n0 --dist no --timeout=120 -m "not ipv6_required and not real_venv" \
             --cov=kiro_crew --cov=sage_lib \
-            --cov=src/kiro_crew/apps/builtins/aws_control/crew/packaging \
+            --cov=src/kiro_crew/crew_packaging \
             --cov=src/kiro_crew/apps/builtins/code_review_sage/tests \
             --cov-report=
 
@@ -2132,7 +2132,7 @@ jobs:
           rc=0
           python -m pytest -p scripts.ci_main_red_skip -q -n0 --timeout=120 -m "at_recursion_limit and not ipv6_required and not real_venv" \
             --cov=kiro_crew --cov=sage_lib \
-            --cov=src/kiro_crew/apps/builtins/aws_control/crew/packaging \
+            --cov=src/kiro_crew/crew_packaging \
             --cov=src/kiro_crew/apps/builtins/code_review_sage/tests \
             --cov-report= --cov-append ${FILES[@]+"${FILES[@]}"} 2>&1 | tee "$COVERAGE_LOG" || rc=$?
           # 5 = pytest selected no test. With a main-red skip plan that is the
@@ -2660,7 +2660,7 @@ jobs:
           COVERAGE=(--no-cov)
           if [ "$RUNNER_OS" = "Linux" ] && [ "$ONLY_FRONTEND" != "true" ] && [ "$LEAF_TESTS" != "true" ]; then
             COVERAGE=(--cov=kiro_crew --cov=sage_lib
-              --cov=src/kiro_crew/apps/builtins/aws_control/crew/packaging
+              --cov=src/kiro_crew/crew_packaging
               --cov=src/kiro_crew/apps/builtins/code_review_sage/tests)
             # The same coverage core as the Linux shards, whose data this lane's
             # is combined with (see "Run tests" in backend-test).
@@ -2762,7 +2762,7 @@ jobs:
           COVERAGE=(--no-cov)
           if [ "$ONLY_FRONTEND" != "true" ] && [ "$LEAF_TESTS" != "true" ]; then
             COVERAGE=(--cov=kiro_crew --cov=sage_lib
-              --cov=src/kiro_crew/apps/builtins/aws_control/crew/packaging
+              --cov=src/kiro_crew/crew_packaging
               --cov=src/kiro_crew/apps/builtins/code_review_sage/tests)
             # The same coverage core as the Linux shards, whose data this lane's
             # is combined with (see "Run tests" in backend-test).

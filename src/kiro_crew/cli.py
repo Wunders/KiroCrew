@@ -602,6 +602,7 @@ def main() -> None:
     cli_parser_gateway.register_sandbox_parser(sub)
     cli_parser_gateway.register_kas_parser(sub)
     cli_parser_admin.register_cloud_parser(sub)
+    cli_parser_admin.register_crew_bundle_parser(sub)
     cli_parser_gateway.register_logs_parser(sub)
     cli_parser_gateway.register_token_parser(sub)
     cli_parser_gateway.register_open_parser(sub)
@@ -1328,6 +1329,10 @@ def main() -> None:
         sys.exit(kas_cmd(args))
     elif args.command == "cloud":
         sys.exit(handle_cloud(args))
+    elif args.command == "crew-bundle":
+        from kiro_crew.crew_packaging.build import main as crew_bundle_main
+
+        sys.exit(crew_bundle_main(args.crew_bundle_args, prog="kirocrew crew-bundle"))
     elif args.command == "logs":
         from kiro_crew.cli_server import _logs_cmd
 
