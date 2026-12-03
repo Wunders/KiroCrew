@@ -6,6 +6,7 @@ Every case names the rule it guards and fails when that rule is removed.
 
 from __future__ import annotations
 
+import asyncio
 import json
 from types import SimpleNamespace
 from typing import Any
@@ -154,8 +155,46 @@ def test_the_switch_loads_a_restored_window_off_the_loop_before_the_lock_reads_i
     source = open(agent_switch.__file__, encoding="utf-8").read()
     body = source.split("async def switch_slot_agent(", 1)[1]
     assert body.index("await load_window_off_loop(slot)") < body.index(
-        "_crew_mode_lock_refusal(slot, agent_name, agent_kind, caller)"
+        "_crew_mode_lock_refusal(slot, agent_name, agent_kind, caller, transcript_has_user)"
     )
+
+
+@pytest.mark.asyncio
+async def test_a_result_tab_of_a_closed_chat_is_locked_by_the_chats_transcript(
+    tmp_path, monkeypatch, _sel
+):
+    """A workflow result tab minted for a closed Crew Mode chat holds only the result
+    row; the chat's first user message is in its transcript, so the switch is refused."""
+    from chat_test_helpers import _make_state
+
+    from kiro_crew.dashboard import chat_handlers
+    from kiro_crew.dashboard.workflow_inject import inject_bound_workflow_result
+    from kiro_crew.execution_context import ExecutionContext, MemoryStoreRef
+
+    closed, conductor = "dashboard:closed-chat", crew_mode.DEFAULT_CREW_MODE_AGENT
+    monkeypatch.setattr("kiro_crew.dashboard.state.config_dir", lambda: tmp_path)
+    state = _make_state(tmp_path)
+    await asyncio.to_thread(state.conversation_log.append, closed, "user", "Plan the release.")
+    await asyncio.to_thread(
+        state.conversation_log.update_metadata, closed, {"crew_mode_agent": conductor}
+    )
+    record = ExecutionContext(
+        None, MemoryStoreRef("default"), "template", conductor, selection_name=conductor
+    ).to_record()
+    snapshot = {"session_key": closed, "status": "finished", "execution_context": record}
+    assert await inject_bound_workflow_result(state, "r1", {**snapshot, "run_id": "r1"})
+    tab = state.get_slot("workflow-r1")
+    assert crew_mode.slot_is_crew_mode_root(tab)
+    assert [row.get("role") for row in tab.messages] == ["assistant"]
+    assert not chat_handlers._has_user_message(tab)
+
+    caller = chat_handlers.SlotAgentSwitchCaller(app="", remote="t", owner=True)
+    resp = await chat_handlers.switch_slot_agent(
+        state, tab, tab.key, "kirocrew", "template", caller
+    )
+
+    assert resp.status == 409 and json.loads(resp.text)["code"] == "crew_mode_locked"
+    assert tab.agent == conductor
 
 
 @pytest.mark.asyncio

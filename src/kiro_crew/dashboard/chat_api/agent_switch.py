@@ -286,7 +286,11 @@ def _has_user_message(slot: _ChatSlot) -> bool:
 
 
 def _crew_mode_lock_refusal(
-    slot: _ChatSlot, agent_name: str, agent_kind: Any, caller: SlotAgentSwitchCaller
+    slot: _ChatSlot,
+    agent_name: str,
+    agent_kind: Any,
+    caller: SlotAgentSwitchCaller,
+    transcript_has_user: bool = False,
 ) -> web.Response | None:
     """409 ``crew_mode_locked`` when *slot* is a Crew Mode root and this switch moves it.
 
@@ -299,6 +303,8 @@ def _crew_mode_lock_refusal(
     (``agent.crew_mode_agent``) in the template namespace, whoever asks: the Crew
     Mode migration, or a person moving a root the migration never visited. Read under
     the slot lock, so a switch that turned Crew Mode on just before this one is seen.
+    *transcript_has_user* is the conversation's transcript, read off the loop: a tab
+    can hold none of its rows (the result tab of a closed chat).
     """
     from kiro_crew import crew_mode
 
@@ -317,6 +323,7 @@ def _crew_mode_lock_refusal(
     if (
         agent_kind in ("", "template")
         and not crew_mode.stamp_for_switch(agent_name, "template")
+        and not transcript_has_user
         and not _has_user_message(slot)
     ):
         return None
@@ -568,7 +575,26 @@ async def switch_slot_agent(
                 },
                 status=503,
             )
-        locked = _crew_mode_lock_refusal(slot, agent_name, agent_kind, caller)
+        # A root's window may hold none of its conversation's rows (the result tab
+        # of a closed chat), so the transcript itself is read too. Unread, the lock
+        # answers from the window alone.
+        transcript_has_user = False
+        if crew_mode.slot_is_crew_mode_root(slot) and not _has_user_message(slot):
+            try:
+                log = state.conversation_log
+                transcript_has_user = log is not None and await asyncio.to_thread(
+                    log.read_oldest_first,
+                    slot_history_key(slot),
+                    lambda rows: any(row.get("role") == "user" for row in rows),
+                    chained=True,
+                )
+            except Exception:
+                logger.warning(
+                    "agent switch: transcript of %s unread, so the lock reads its window alone",
+                    slot.key,
+                    exc_info=True,
+                )
+        locked = _crew_mode_lock_refusal(slot, agent_name, agent_kind, caller, transcript_has_user)
         if locked is not None:
             return locked
         owner_request = caller.owner
@@ -906,7 +932,7 @@ async def switch_slot_agent(
         # above ran before agent resolution, and a send that lands while resolution
         # awaits (a slash command completes without either switch lock) gives an
         # empty root its first user message, which is what locks it.
-        locked = _crew_mode_lock_refusal(slot, agent_name, agent_kind, caller)
+        locked = _crew_mode_lock_refusal(slot, agent_name, agent_kind, caller, transcript_has_user)
         if locked is not None:
             return locked
         # The channel pin, read again in this no-await window with the resolved
