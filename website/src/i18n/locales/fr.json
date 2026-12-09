@@ -2005,7 +2005,10 @@
       "retry": "Réessayer",
       "failed": "{{name}} n’a pas pu démarrer.",
       "dismiss": "Masquer l’avis de démarrage de {{name}} jusqu’au rechargement",
-      "open_app": "Ouvrir {{name}}"
+      "open_app": "Ouvrir {{name}}",
+      "composer_spot_dropped": "{{name}} n’est pas affiché à côté d’Envoyer. Deux autres apps utilisent cet emplacement.",
+      "composer_spot_setting": "Choisir les apps à côté d’Envoyer",
+      "composer_spot_dismiss": "Masquer l’avis concernant {{name}}"
     },
     "crewPrFacts": {
       "read": "lu à {{time}}"
@@ -3215,7 +3218,8 @@
       "composer_action_footer_host": "{{productName}} a vérifié le brouillon. {{app}} ne le voit toujours pas.",
       "composer_action_needs_empty": "{{app}} ne peut insérer que dans un message vide. Vide d'abord le brouillon.",
       "composer_action_would_resolve": "Le texte de {{app}} commence par /, ! ou @, ou contient un $skill, un fichier ou une image : il s'exécuterait au lieu d'être envoyé comme texte. Il n'a pas été inséré.",
-      "composer_action_footer": "{{app}} ne voit pas ton brouillon. Son texte est inséré tel quel, et c'est toi qui choisis de l'envoyer."
+      "composer_action_footer": "{{app}} ne voit pas ton brouillon. Son texte est inséré tel quel, et c'est toi qui choisis de l'envoyer.",
+      "appSpotLabel": "Commandes de {{app}}"
     },
     "chatPane": {
       "agent_list": "Liste des agents",
@@ -8883,7 +8887,9 @@
       "withdraw": "Retirer l’approbation dans un terminal",
       "terminal_hint": "Exécute cette commande sur la machine qui héberge {{productName}}, dans un terminal extérieur au tableau de bord. Sélectionne ensuite « Vérifier à nouveau ».",
       "update_note": "L’approbation porte sur les fichiers installés de l’application. Approuve à nouveau après une mise à jour qui les modifie.",
-      "check_again": "Vérifier à nouveau"
+      "check_again": "Vérifier à nouveau",
+      "composer_spot_dropped": "Pas affichée à côté d’Envoyer. Deux autres apps utilisent cet emplacement.",
+      "composer_spot_setting": "Choisir les apps à côté d’Envoyer"
     },
     "appDetailPage": {
       "after_installation_run": "Après l'installation, exécutez :",
@@ -17386,7 +17392,17 @@
         "default_session_folder_none": "Aucun (non classé)",
         "default_session_folder_deleted": "Dossier supprimé",
         "default_session_folder_save_failed": "Impossible d'enregistrer le dossier par défaut. Réessaie.",
-        "default_session_folder_load_failed": "Impossible de charger tes dossiers de la barre latérale, ils ne sont donc pas listés ici."
+        "default_session_folder_load_failed": "Impossible de charger tes dossiers de la barre latérale, ils ne sont donc pas listés ici.",
+        "apps_beside_send": "Apps à côté d’Envoyer",
+        "apps_beside_send_desc": "Apps de démarrage qui dessinent une commande à côté du bouton Envoyer. Les deux premières ici obtiennent un emplacement. S’il y en a moins dans la liste, le reste va aux apps qui le demandent en premier.",
+        "apps_beside_send_empty": "Aucune app n’a demandé d’emplacement à côté d’Envoyer.",
+        "apps_beside_send_shown": "Affichée",
+        "apps_beside_send_not_shown": "Non affichée",
+        "apps_beside_send_not_running": "Non lancée",
+        "apps_beside_send_move_up": "Monter {{app}}",
+        "apps_beside_send_move_down": "Descendre {{app}}",
+        "apps_beside_send_clear": "Effacer l’ordre",
+        "apps_beside_send_failed": "Impossible d’enregistrer l’ordre des apps à côté d’Envoyer."
       },
       "computerUsePanel": {
         "more_title": "Plus",

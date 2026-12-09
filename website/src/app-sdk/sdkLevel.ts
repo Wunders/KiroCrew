@@ -265,5 +265,9 @@
  * and the command to run instead; a page gains no SDK export at that level.
  * Level 80 adds `useGuideTarget`: the page marks a control its manifest declares in
  * `contributes.guideTargets`, so an `app.show` guide can point at it.
+ * Level 81 adds `useComposerSpots`: a startup component's own box just right of the
+ * docked composer's send button, with that composer's session, whether its draft is
+ * empty and whether it offers a send. At most two apps get a box, the owner's
+ * `dashboard.composer_spot_apps` first; it grants nothing.
  */
-export const APP_SDK_LEVEL = 80
+export const APP_SDK_LEVEL = 81

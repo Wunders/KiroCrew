@@ -5,6 +5,7 @@ An owner of the :mod:`kiro_crew.config.sections` facade; it never imports the fa
 
 from __future__ import annotations
 
+import re as _re
 from dataclasses import dataclass, field
 from typing import overload
 
@@ -180,6 +181,13 @@ LINK_PATTERNS_MAX = 50
 LINK_PATTERN_PATTERN_MAX_LEN = 300
 LINK_PATTERN_URL_MAX_LEN = 2000
 
+# dashboard.composer_spot_apps -- the owner's order of the startup apps that get a
+# box beside the docked composer's send button (two do). Entries are app names, the
+# shape ``apps.execution.APP_NAME_RE`` accepts; the count bounds the PATCH body.
+COMPOSER_SPOT_APPS_MAX = 32
+COMPOSER_SPOT_APP_MAX_LEN = 128
+COMPOSER_SPOT_APP_PATTERN = r"^[a-z0-9][a-z0-9_-]{0,127}$"
+
 
 # dashboard.loop_stall_exit_after_secs -- event-loop silence tolerated before
 # the gateway dumps all thread stacks and hard-exits. ``None`` is the
@@ -237,6 +245,23 @@ def normalize_verbosity(raw: object) -> object:
     if isinstance(raw, str):
         return LEGACY_VERBOSITY_ALIASES.get(raw, raw)
     return raw
+
+
+def coerce_composer_spot_apps(raw: object) -> list[str]:
+    """Coerce ``dashboard.composer_spot_apps`` to distinct app names, in order.
+
+    A hand-edited entry that is not an app name is dropped, and the list is cut at
+    :data:`COMPOSER_SPOT_APPS_MAX`, the same rules ``PATCH /api/config/kirocrew``
+    refuses a write by.
+    """
+    if not isinstance(raw, list):
+        return []
+    kept: list[str] = []
+    for entry in raw:
+        if isinstance(entry, str) and _re.fullmatch(COMPOSER_SPOT_APP_PATTERN, entry):
+            if entry not in kept:
+                kept.append(entry)
+    return kept[:COMPOSER_SPOT_APPS_MAX]
 
 
 @dataclass
@@ -826,6 +851,17 @@ class DashboardConfig:
             "every advertised model; 'auto' is always shown. This preference does "
             "not change entitlement, provider model discovery, defaults, role "
             "models, fallback models, bulk switching, or app-specific model lists.",
+        ),
+    )
+    composer_spot_apps: list[str] = field(
+        default_factory=list,
+        metadata=_meta(
+            "Apps beside send",
+            "App names, in order, for the startup apps that draw a control beside the "
+            "main chat's send button. The first two listed apps that ask get a box; "
+            "with fewer listed, the rest go to other asking apps, first come, first "
+            "served. Empty hands both out first come, first served. An app left out "
+            "is told so on its Apps page.",
         ),
     )
     session_grid: bool = field(

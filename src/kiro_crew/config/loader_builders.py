@@ -1534,6 +1534,7 @@ def _build_dashboard_config(_degraded: set[str], dashboard_data: dict) -> Dashbo
                 if isinstance(raw, str) and (model := raw.strip()) and model != "auto"
             )
         ),
+        composer_spot_apps=_sections.coerce_composer_spot_apps(section.get("composer_spot_apps")),
         session_grid=section.get("session_grid"),
         mcp_app_panel=section.get("mcp_app_panel"),
         auto_open_git_panel=section.read("auto_open_git_panel", _safe_bool),

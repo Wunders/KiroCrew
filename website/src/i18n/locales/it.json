@@ -2005,7 +2005,10 @@
       "retry": "Riprova",
       "failed": "Impossibile avviare {{name}}.",
       "dismiss": "Nascondi l’avviso di avvio di {{name}} fino al ricaricamento",
-      "open_app": "Apri {{name}}"
+      "open_app": "Apri {{name}}",
+      "composer_spot_dropped": "{{name}} non è mostrata accanto a Invia. Altre due app stanno usando lo spazio.",
+      "composer_spot_setting": "Scegli le app accanto a Invia",
+      "composer_spot_dismiss": "Chiudi l’avviso su {{name}}"
     },
     "crewPrFacts": {
       "read": "letto alle {{time}}"
@@ -3215,7 +3218,8 @@
       "composer_action_footer_host": "{{productName}} ha controllato la bozza. {{app}} continua a non vederla.",
       "composer_action_needs_empty": "{{app}} può inserire solo in un messaggio vuoto. Svuota prima la bozza.",
       "composer_action_would_resolve": "Il testo di {{app}} inizia con /, ! o @, o contiene un $skill, un file o un'immagine, quindi verrebbe eseguito invece di essere inviato come testo. Non è stato inserito.",
-      "composer_action_footer": "{{app}} non vede la tua bozza. Il suo testo viene inserito così com'è e sei tu a decidere se inviarlo."
+      "composer_action_footer": "{{app}} non vede la tua bozza. Il suo testo viene inserito così com'è e sei tu a decidere se inviarlo.",
+      "appSpotLabel": "Controlli di {{app}}"
     },
     "chatPane": {
       "agent_list": "Elenco degli agenti",
@@ -8883,7 +8887,9 @@
       "withdraw": "Revoca l’approvazione in un terminale",
       "terminal_hint": "Esegui questo comando sul computer che ospita {{productName}}, in un terminale esterno alla dashboard. Poi seleziona Verifica di nuovo.",
       "update_note": "L’approvazione riguarda i file installati dell’app. Approvali di nuovo dopo un aggiornamento che li modifica.",
-      "check_again": "Verifica di nuovo"
+      "check_again": "Verifica di nuovo",
+      "composer_spot_dropped": "Non mostrata accanto a Invia. Altre due app stanno usando lo spazio.",
+      "composer_spot_setting": "Scegli le app accanto a Invia"
     },
     "appDetailPage": {
       "after_installation_run": "Dopo l'installazione, esegui:",
@@ -17386,7 +17392,17 @@
         "default_session_folder_none": "Nessuna (senza cartella)",
         "default_session_folder_deleted": "Cartella eliminata",
         "default_session_folder_save_failed": "Impossibile salvare la cartella predefinita. Riprova.",
-        "default_session_folder_load_failed": "Non è stato possibile caricare le tue cartelle della barra laterale, quindi non sono elencate qui."
+        "default_session_folder_load_failed": "Non è stato possibile caricare le tue cartelle della barra laterale, quindi non sono elencate qui.",
+        "apps_beside_send": "App accanto a Invia",
+        "apps_beside_send_desc": "App di avvio che disegnano un controllo accanto al pulsante Invia. Le prime due qui ottengono uno spazio. Se ne sono elencate meno, il resto va alle app che lo chiedono per prime.",
+        "apps_beside_send_empty": "Nessuna app ha chiesto uno spazio accanto a Invia.",
+        "apps_beside_send_shown": "Mostrata",
+        "apps_beside_send_not_shown": "Non mostrata",
+        "apps_beside_send_not_running": "Non in esecuzione",
+        "apps_beside_send_move_up": "Sposta {{app}} in alto",
+        "apps_beside_send_move_down": "Sposta {{app}} in basso",
+        "apps_beside_send_clear": "Cancella ordine",
+        "apps_beside_send_failed": "Impossibile salvare l’ordine delle app accanto a Invia."
       },
       "computerUsePanel": {
         "more_title": "Altro",

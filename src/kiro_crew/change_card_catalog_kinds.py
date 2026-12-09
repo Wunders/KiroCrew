@@ -326,6 +326,9 @@ _CANNOT_WIDEN_SETTINGS: frozenset[str] = frozenset(
         # what an agent may reach: if cards ever carry list values this moves to a
         # widening class.
         "dashboard.browser_local_origins",
+        # A list, so no card reaches it. Only which startup apps get a box beside
+        # send; a box grants an app nothing it could not already do.
+        "dashboard.composer_spot_apps",
         # Which surface the quick-search shortcut opens; both show only what the
         # dashboard already shows this person.
         "dashboard.command_bar_enabled",

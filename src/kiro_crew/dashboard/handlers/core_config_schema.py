@@ -55,6 +55,9 @@ from kiro_crew.config.sections import (
     BROWSER_LOCAL_ORIGINS_MAX,
     COMPACT_WAIT_SECS_MAX,
     COMPACT_WAIT_SECS_MIN,
+    COMPOSER_SPOT_APP_MAX_LEN,
+    COMPOSER_SPOT_APP_PATTERN,
+    COMPOSER_SPOT_APPS_MAX,
     CREDENTIAL_DOMAIN_PATTERN,
     CREDENTIAL_DOMAINS_CAP,
     DECISION_BUCKET_MAX,
@@ -769,6 +772,15 @@ _EDITABLE_CONFIG: dict[str, dict] = {
         "max_items": BROWSER_LOCAL_ORIGINS_MAX,
         "max_item_len": BROWSER_LOCAL_ORIGIN_MAX_LEN,
         "item_pattern": BROWSER_LOCAL_ORIGIN_PATTERN,
+    },
+    # Settings -> Chat -> Composer -> Apps beside send: the order of the startup apps
+    # that get a box beside the docked composer's send button. App names only, so the
+    # loader's `coerce_composer_spot_apps` keeps every entry a write here stored.
+    "dashboard.composer_spot_apps": {
+        "type": "str_list",
+        "max_items": COMPOSER_SPOT_APPS_MAX,
+        "max_item_len": COMPOSER_SPOT_APP_MAX_LEN,
+        "item_pattern": COMPOSER_SPOT_APP_PATTERN,
     },
     # Session Environments holds credential-free profiles only, so the masked GET
     # may return it. ``normalize`` is the loader's own validator, so this gate

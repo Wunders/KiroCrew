@@ -1161,7 +1161,10 @@
       "retry": "Retry",
       "failed": "{{name}} failed to start.",
       "dismiss": "Dismiss startup notice for {{name}} until reload",
-      "open_app": "Open {{name}}"
+      "open_app": "Open {{name}}",
+      "composer_spot_dropped": "{{name}} isn't shown beside send. Two other apps are using the spot.",
+      "composer_spot_setting": "Choose apps beside send",
+      "composer_spot_dismiss": "Dismiss notice about {{name}}"
     },
     "dataHomeOwnerNotice": {
       "cause": "{{productName}} was probably started as root once, for example with sudo. Stop running it as root, then give the files back to your own account.",
@@ -1590,7 +1593,8 @@
       "used": "Used",
       "sketch": "Sketch",
       "sketch_desc": "Draw on a whiteboard, send it as an image",
-      "more_actions": "More actions"
+      "more_actions": "More actions",
+      "appSpotLabel": "{{app}} controls"
     },
     "chatPane": {
       "agent_list": "Agent list",
@@ -3841,7 +3845,9 @@
       "withdraw": "Withdraw approval in a terminal",
       "terminal_hint": "Run this on the machine hosting {{productName}}, in a terminal outside the dashboard. Then select Check again.",
       "update_note": "Approval covers the installed app files. Approve again after an update changes them.",
-      "check_again": "Check again"
+      "check_again": "Check again",
+      "composer_spot_dropped": "Not shown beside send. Two other apps are using the spot.",
+      "composer_spot_setting": "Choose apps beside send"
     },
     "appDetailPage": {
       "after_installation_run": "After installation, run:",
@@ -8212,7 +8218,17 @@
         "default_session_folder_none": "None (unfiled)",
         "default_session_folder_deleted": "Deleted folder",
         "default_session_folder_save_failed": "The default folder could not be saved. Try again.",
-        "default_session_folder_load_failed": "Your sidebar folders could not be loaded, so they are not listed here."
+        "default_session_folder_load_failed": "Your sidebar folders could not be loaded, so they are not listed here.",
+        "apps_beside_send": "Apps beside send",
+        "apps_beside_send_desc": "Startup apps that draw a control beside the send button. The first two here get a spot. With fewer listed, the rest go to the apps that ask first.",
+        "apps_beside_send_empty": "No app has asked for a spot beside send.",
+        "apps_beside_send_shown": "Shown",
+        "apps_beside_send_not_shown": "Not shown",
+        "apps_beside_send_not_running": "Not running",
+        "apps_beside_send_move_up": "Move {{app}} up",
+        "apps_beside_send_move_down": "Move {{app}} down",
+        "apps_beside_send_clear": "Clear order",
+        "apps_beside_send_failed": "Couldn't save the order of apps beside send."
       },
       "computerUsePanel": {
         "more_title": "More",

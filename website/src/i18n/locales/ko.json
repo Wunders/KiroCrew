@@ -1913,7 +1913,10 @@
       "retry": "다시 시도",
       "failed": "{{name}} 시작에 실패했습니다.",
       "dismiss": "새로고침할 때까지 {{name}} 시작 알림 닫기",
-      "open_app": "{{name}} 열기"
+      "open_app": "{{name}} 열기",
+      "composer_spot_dropped": "{{name}}은(는) 전송 옆에 표시되지 않습니다. 다른 앱 두 개가 이 자리를 쓰고 있습니다.",
+      "composer_spot_setting": "전송 옆 앱 선택",
+      "composer_spot_dismiss": "{{name}} 알림 닫기"
     },
     "crewPrFacts": {
       "read": "{{time}}에 확인"
@@ -3091,7 +3094,8 @@
       "composer_action_footer_host": "{{productName}}이(가) 초안을 확인했습니다. {{app}}은(는) 여전히 초안을 볼 수 없습니다.",
       "composer_action_needs_empty": "{{app}}은(는) 빈 메시지에만 넣을 수 있습니다. 먼저 초안을 비우세요.",
       "composer_action_would_resolve": "{{app}}의 텍스트가 /, ! 또는 @로 시작하거나 $skill, 파일, 이미지를 포함해 텍스트로 보내지지 않고 실행됩니다. 넣지 않았습니다.",
-      "composer_action_footer": "{{app}}은(는) 초안을 볼 수 없습니다. 텍스트는 그대로 들어가며, 보낼지는 직접 정합니다."
+      "composer_action_footer": "{{app}}은(는) 초안을 볼 수 없습니다. 텍스트는 그대로 들어가며, 보낼지는 직접 정합니다.",
+      "appSpotLabel": "{{app}} 컨트롤"
     },
     "chatPane": {
       "agent_list": "에이전트 목록",
@@ -8543,7 +8547,9 @@
       "withdraw": "터미널에서 승인 철회",
       "terminal_hint": "{{productName}}을(를) 호스팅하는 컴퓨터에서 대시보드 외부의 터미널로 이 명령을 실행하세요. 그런 다음 다시 확인을 선택하세요.",
       "update_note": "승인은 설치된 앱 파일에 적용됩니다. 업데이트로 파일이 변경되면 다시 승인하세요.",
-      "check_again": "다시 확인"
+      "check_again": "다시 확인",
+      "composer_spot_dropped": "전송 옆에 표시되지 않습니다. 다른 앱 두 개가 이 자리를 쓰고 있습니다.",
+      "composer_spot_setting": "전송 옆 앱 선택"
     },
     "appDetailPage": {
       "use_cases": "사용 사례",
@@ -16496,7 +16502,17 @@
         "default_session_folder_none": "없음(폴더 없음)",
         "default_session_folder_deleted": "삭제된 폴더",
         "default_session_folder_save_failed": "기본 폴더를 저장하지 못했습니다. 다시 시도하세요.",
-        "default_session_folder_load_failed": "사이드바 폴더를 불러오지 못해 여기에 표시되지 않습니다."
+        "default_session_folder_load_failed": "사이드바 폴더를 불러오지 못해 여기에 표시되지 않습니다.",
+        "apps_beside_send": "전송 옆 앱",
+        "apps_beside_send_desc": "전송 버튼 옆에 컨트롤을 그리는 시작 앱입니다. 여기서 앞의 두 앱이 자리를 받습니다. 목록이 그보다 적으면 나머지 자리는 먼저 요청한 앱이 받습니다.",
+        "apps_beside_send_empty": "전송 옆 자리를 요청한 앱이 없습니다.",
+        "apps_beside_send_shown": "표시됨",
+        "apps_beside_send_not_shown": "표시 안 됨",
+        "apps_beside_send_not_running": "실행 안 함",
+        "apps_beside_send_move_up": "{{app}} 위로 이동",
+        "apps_beside_send_move_down": "{{app}} 아래로 이동",
+        "apps_beside_send_clear": "순서 지우기",
+        "apps_beside_send_failed": "전송 옆 앱 순서를 저장하지 못했습니다."
       },
       "computerUsePanel": {
         "more_title": "더 보기",

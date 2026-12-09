@@ -270,6 +270,9 @@ from kiro_crew.config.sections_channels import (  # noqa: F401
 from kiro_crew.config.sections_computer_use import ComputerUseConfig  # noqa: F401
 from kiro_crew.config.sections_dashboard import (  # noqa: F401
     _MANAGED_SERVICE_ENV,
+    COMPOSER_SPOT_APP_MAX_LEN,
+    COMPOSER_SPOT_APP_PATTERN,
+    COMPOSER_SPOT_APPS_MAX,
     DEFAULT_APPROVAL_MODES,
     EXTERNAL_TERMINAL_APPS,
     FEATURE_PREVIEW_FLAGS,
@@ -288,6 +291,7 @@ from kiro_crew.config.sections_dashboard import (  # noqa: F401
     DashboardConfig,
     JiraAuthEntry,
     LinkPatternRule,
+    coerce_composer_spot_apps,
     normalize_verbosity,
 )
 from kiro_crew.config.sections_dashboard_hosts import (  # noqa: F401

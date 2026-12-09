@@ -1913,7 +1913,10 @@
       "retry": "再試行",
       "failed": "{{name}} を起動できませんでした。",
       "dismiss": "再読み込みまで {{name}} の起動通知を非表示にする",
-      "open_app": "{{name}} を開く"
+      "open_app": "{{name}} を開く",
+      "composer_spot_dropped": "{{name}} は送信ボタンの横に表示されていません。ほかの 2 つのアプリがこの場所を使用しています。",
+      "composer_spot_setting": "送信ボタンの横に置くアプリを選ぶ",
+      "composer_spot_dismiss": "{{name}} についての通知を閉じる"
     },
     "crewPrFacts": {
       "read": "{{time}} に取得"
@@ -3091,7 +3094,8 @@
       "composer_action_footer_host": "{{productName}} が下書きを確認しました。{{app}} には引き続き見えません。",
       "composer_action_needs_empty": "{{app}} は空のメッセージにのみ挿入できます。先に下書きを空にしてください。",
       "composer_action_would_resolve": "{{app}} のテキストは /、! か @ で始まるか、$skill、ファイル、画像を含むため、テキストとして送られずに実行されます。挿入しませんでした。",
-      "composer_action_footer": "{{app}} は下書きを見られません。テキストはそのまま挿入され、送信するかどうかはあなたが決めます。"
+      "composer_action_footer": "{{app}} は下書きを見られません。テキストはそのまま挿入され、送信するかどうかはあなたが決めます。",
+      "appSpotLabel": "{{app}} のコントロール"
     },
     "chatPane": {
       "agent_list": "エージェントリスト",
@@ -8543,7 +8547,9 @@
       "withdraw": "ターミナルで承認を取り消す",
       "terminal_hint": "{{productName}} を実行しているマシンで、ダッシュボード外のターミナルからこのコマンドを実行してください。その後「再確認」を選択してください。",
       "update_note": "承認はインストール済みのアプリファイルに適用されます。更新でファイルが変わった場合は、再承認してください。",
-      "check_again": "再確認"
+      "check_again": "再確認",
+      "composer_spot_dropped": "送信ボタンの横に表示されていません。ほかの 2 つのアプリがこの場所を使用しています。",
+      "composer_spot_setting": "送信ボタンの横に置くアプリを選ぶ"
     },
     "appDetailPage": {
       "use_cases": "使用例",
@@ -16496,7 +16502,17 @@
         "default_session_folder_none": "なし（フォルダーなし）",
         "default_session_folder_deleted": "削除されたフォルダー",
         "default_session_folder_save_failed": "既定のフォルダーを保存できませんでした。もう一度お試しください。",
-        "default_session_folder_load_failed": "サイドバーのフォルダーを読み込めなかったため、ここには表示されていません。"
+        "default_session_folder_load_failed": "サイドバーのフォルダーを読み込めなかったため、ここには表示されていません。",
+        "apps_beside_send": "送信ボタンの横のアプリ",
+        "apps_beside_send_desc": "送信ボタンの横にコントロールを描く起動アプリです。ここで先頭の 2 つが場所を得ます。リストが 2 つ未満のときは、残りを先に求めたアプリが使います。",
+        "apps_beside_send_empty": "送信ボタンの横の場所を求めたアプリはありません。",
+        "apps_beside_send_shown": "表示中",
+        "apps_beside_send_not_shown": "非表示",
+        "apps_beside_send_not_running": "実行されていません",
+        "apps_beside_send_move_up": "{{app}} を上へ移動",
+        "apps_beside_send_move_down": "{{app}} を下へ移動",
+        "apps_beside_send_clear": "順序をクリア",
+        "apps_beside_send_failed": "送信ボタンの横のアプリの順序を保存できませんでした。"
       },
       "computerUsePanel": {
         "more_title": "その他",

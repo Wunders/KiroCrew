@@ -13,6 +13,11 @@
  * fresh relative module graph, even when the other parts are unchanged. Older
  * gateways omit the digest; their rows keep the legacy entry URL.
  *
+ * Each mount is the caller `useComposerSpots` answers for (`ComposerSpotCallerContext`):
+ * an app's box beside send exists only for its startup component. When the two boxes
+ * are taken by first come, first served rather than by the owner's list, the app left
+ * out gets one notice here.
+ *
  * Nothing mounts on a `?safe=1` load or inside an embedded instance pane.
  */
 import { useRef, useState } from 'react'
@@ -22,7 +27,10 @@ import { useInstalledAppsWhen } from '../hooks/panelTabRegistry'
 import { i18nT } from '../i18n/t'
 import { isSafeReload } from '../lib/safeReload'
 import { isEmbeddedPane } from '../lib/embedded'
+import { ComposerSpotCallerContext } from '../app-sdk/composerSpots'
 import AppHost, { type AppHostProps } from './AppHost'
+import { appDisplayName } from './appstore/appManifest'
+import { ComposerSpotDroppedNotice, ComposerSpotPreferenceSync, useComposerSpotDroppedNotices } from './ComposerSpotNotices'
 import ErrorNotice from './ErrorNotice'
 import { useGuardedLeave } from './NavigationLeaveGuard'
 import { Btn } from './ui'
@@ -38,6 +46,7 @@ export default function StartupModules() {
   const [failedApps, setFailedApps] = useState(() => new Map<string, true>())
   // Dismissing a notice must not let a later failure show it again before reload.
   const reportedApps = useRef(new Set<string>())
+  const spotNotices = useComposerSpotDroppedNotices()
 
   function logFailure(name: string) {
     return (error: unknown) => {
@@ -50,25 +59,29 @@ export default function StartupModules() {
   }
 
   if (isSafeReload() || isEmbeddedPane()) return null
+  // An unavailable built-in would render AppHost's visible notice, not nothing.
+  const admitted = apps.filter(app => app.enabled !== false && !app.unavailable
+    && app.startup?.state === 'admitted' && app.startup.entry)
   return (
     <>
-      {apps
-        // An unavailable built-in would render AppHost's visible notice, not nothing.
-        .filter(app => app.enabled !== false && !app.unavailable
-          && app.startup?.state === 'admitted' && app.startup.entry)
-        .map(app => (
-          <AppHost
+      {admitted.length > 0 && <ComposerSpotPreferenceSync />}
+      {admitted.map(app => (
+          <ComposerSpotCallerContext.Provider
             key={`${app.name}@${app.version}:${app.startup!.entry}:${app.startup!.digest}`}
-            app={app as AppHostProps['app']}
-            entry={app.startup!.digest
-              ? `startup:${app.startup!.digest}/${app.startup!.entry}`
-              : app.startup!.entry}
-            sessionKey="dashboard:ui"
-            onFailure={logFailure(app.name)}
-            suppressReload
-          />
+            value={{ name: app.name, displayName: appDisplayName(app), version: app.version }}
+          >
+            <AppHost
+              app={app as AppHostProps['app']}
+              entry={app.startup!.digest
+                ? `startup:${app.startup!.digest}/${app.startup!.entry}`
+                : app.startup!.entry}
+              sessionKey="dashboard:ui"
+              onFailure={logFailure(app.name)}
+              suppressReload
+            />
+          </ComposerSpotCallerContext.Provider>
         ))}
-      {(loadError != null || failedApps.size > 0) && (
+      {(loadError != null || failedApps.size > 0 || spotNotices.shown.length > 0) && (
         <div
           className="fixed bottom-safe-offset-4 right-safe-offset-4 z-50 flex max-h-[50vh] w-[min(20rem,calc(100vw-2rem-var(--safe-area-x)-var(--safe-area-x)))] flex-col gap-2 overflow-y-auto rounded-lg bg-card p-3 shadow-lg"
           data-testid="startup-module-errors"
@@ -114,6 +127,9 @@ export default function StartupModules() {
                 </Link>
               )}
             />
+          ))}
+          {spotNotices.shown.map(caller => (
+            <ComposerSpotDroppedNotice key={caller.name} app={caller} onDismiss={() => spotNotices.dismiss(caller.name)} />
           ))}
         </div>
       )}

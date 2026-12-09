@@ -4,6 +4,8 @@ import { api } from '../api/client'
 import { Badge, Btn, Card, CardTitle } from '../components/ui'
 import ErrorNotice from '../components/ErrorNotice'
 import { CopyCommand } from '../components/agentHarness/CopyCommand'
+import { COMPOSER_SPOT_SETTING, useComposerSpotDropped } from '../components/ComposerSpotNotices'
+import { SettingsLink } from '../components/SettingsLink'
 
 /** Display only: startup approval stays in the owner CLI, outside this document. */
 export default function AppDetailStartup({ name }: { name: string }) {
@@ -13,6 +15,7 @@ export default function AppDetailStartup({ name }: { name: string }) {
     queryFn: () => api.listApps(),
   })
   const startup = apps?.find(app => app.name === name)?.startup
+  const spotDropped = useComposerSpotDropped(name)
   if (!startup && !error) return null
 
   // Plain app slugs work unchanged in POSIX shells, PowerShell and cmd.exe.
@@ -33,6 +36,12 @@ export default function AppDetailStartup({ name }: { name: string }) {
           </div>
           {startup.state === 'denied' && startup.reason && <p className="break-words">{startup.reason}</p>}
           {startup.state === 'needs-approval' && <p>{t('pages.appDetailStartup.update_note')}</p>}
+          {admitted && spotDropped && (
+            <p data-testid="app-startup-composer-spot-dropped">
+              {t('pages.appDetailStartup.composer_spot_dropped')}{' '}
+              <SettingsLink {...COMPOSER_SPOT_SETTING}>{t('pages.appDetailStartup.composer_spot_setting')}</SettingsLink>
+            </p>
+          )}
           {safeName && startup.state !== 'denied' && (
             <details>
               <summary className="cursor-pointer focus-ring">{admitted

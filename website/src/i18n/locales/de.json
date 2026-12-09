@@ -1959,7 +1959,10 @@
       "retry": "Erneut versuchen",
       "failed": "{{name}} konnte nicht gestartet werden.",
       "dismiss": "Starthinweis für {{name}} bis zum Neuladen ausblenden",
-      "open_app": "{{name}} öffnen"
+      "open_app": "{{name}} öffnen",
+      "composer_spot_dropped": "{{name}} wird nicht neben Senden angezeigt. Zwei andere Apps nutzen den Platz.",
+      "composer_spot_setting": "Apps neben Senden auswählen",
+      "composer_spot_dismiss": "Hinweis zu {{name}} ausblenden"
     },
     "crewPrFacts": {
       "read": "gelesen {{time}}"
@@ -3153,7 +3156,8 @@
       "composer_action_footer_host": "{{productName}} hat den Entwurf geprüft. {{app}} sieht ihn weiterhin nicht.",
       "composer_action_needs_empty": "{{app}} kann nur in eine leere Nachricht einfügen. Leere zuerst den Entwurf.",
       "composer_action_would_resolve": "Der Text von {{app}} beginnt mit /, ! oder @ oder enthält einen $skill, eine Datei oder ein Bild und würde daher ausgeführt statt als Text gesendet. Er wurde nicht eingefügt.",
-      "composer_action_footer": "{{app}} kann deinen Entwurf nicht sehen. Sein Text wird wörtlich eingefügt, und du entscheidest, ob du ihn sendest."
+      "composer_action_footer": "{{app}} kann deinen Entwurf nicht sehen. Sein Text wird wörtlich eingefügt, und du entscheidest, ob du ihn sendest.",
+      "appSpotLabel": "Steuerelemente von {{app}}"
     },
     "chatPane": {
       "agent_list": "Agenten-Liste",
@@ -8713,7 +8717,9 @@
       "withdraw": "Genehmigung im Terminal zurückziehen",
       "terminal_hint": "Führe dies auf dem Rechner aus, auf dem {{productName}} läuft, in einem Terminal außerhalb des Dashboards. Wähle danach „Erneut prüfen“.",
       "update_note": "Die Genehmigung gilt für die installierten App-Dateien. Genehmige erneut, wenn ein Update diese ändert.",
-      "check_again": "Erneut prüfen"
+      "check_again": "Erneut prüfen",
+      "composer_spot_dropped": "Wird nicht neben Senden angezeigt. Zwei andere Apps nutzen den Platz.",
+      "composer_spot_setting": "Apps neben Senden auswählen"
     },
     "appDetailPage": {
       "after_installation_run": "Führe nach der Installation aus:",
@@ -16941,7 +16947,17 @@
         "default_session_folder_none": "Keiner (ohne Ordner)",
         "default_session_folder_deleted": "Gelöschter Ordner",
         "default_session_folder_save_failed": "Der Standardordner konnte nicht gespeichert werden. Versuche es erneut.",
-        "default_session_folder_load_failed": "Deine Seitenleistenordner konnten nicht geladen werden, daher sind sie hier nicht aufgeführt."
+        "default_session_folder_load_failed": "Deine Seitenleistenordner konnten nicht geladen werden, daher sind sie hier nicht aufgeführt.",
+        "apps_beside_send": "Apps neben Senden",
+        "apps_beside_send_desc": "Start-Apps, die neben der Schaltfläche Senden ein Steuerelement zeichnen. Die ersten zwei hier bekommen einen Platz. Stehen weniger in der Liste, gehen die übrigen an die Apps, die zuerst anfragen.",
+        "apps_beside_send_empty": "Noch keine App hat einen Platz neben Senden angefragt.",
+        "apps_beside_send_shown": "Angezeigt",
+        "apps_beside_send_not_shown": "Nicht angezeigt",
+        "apps_beside_send_not_running": "Läuft nicht",
+        "apps_beside_send_move_up": "{{app}} nach oben verschieben",
+        "apps_beside_send_move_down": "{{app}} nach unten verschieben",
+        "apps_beside_send_clear": "Reihenfolge löschen",
+        "apps_beside_send_failed": "Die Reihenfolge der Apps neben Senden konnte nicht gespeichert werden."
       },
       "computerUsePanel": {
         "more_title": "Mehr",

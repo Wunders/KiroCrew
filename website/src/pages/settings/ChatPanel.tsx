@@ -54,6 +54,7 @@ import { KiroCliSignInButton, useKiroCliCanRunHere, useKiroCliSignInInTerminal }
 import ErrorNotice from '../../components/ErrorNotice'
 import { useUIMode } from '../../hooks/useUIMode'
 import { SessionColorsSettings } from './SessionColorsSettings'
+import { ComposerSpotAppsSetting } from './ComposerSpotAppsSetting'
 import { parseWholeNumber } from '../../utils/wholeNumber'
 import { useAppSelector } from '../../store'
 import { GuideTrustRootProvider } from '../../guide/trustRoot'
@@ -1085,6 +1086,7 @@ export function ChatPanel({ basePath }: { basePath?: string } = {}) {
             }}
             disabled={!mcQ.isSuccess}
           />
+          <ComposerSpotAppsSetting />
         </SettingsCard>
           )
 

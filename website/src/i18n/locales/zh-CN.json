@@ -1913,7 +1913,10 @@
       "retry": "重试",
       "failed": "{{name}} 启动失败。",
       "dismiss": "在重新加载前隐藏 {{name}} 的启动通知",
-      "open_app": "打开 {{name}}"
+      "open_app": "打开 {{name}}",
+      "composer_spot_dropped": "{{name}} 未显示在发送按钮旁。另外两个应用正在使用这个位置。",
+      "composer_spot_setting": "选择发送按钮旁的应用",
+      "composer_spot_dismiss": "关闭关于 {{name}} 的通知"
     },
     "crewPrFacts": {
       "read": "{{time}} 读取"
@@ -3091,7 +3094,8 @@
       "composer_action_footer_host": "{{productName}} 检查了草稿。{{app}} 仍然看不到它。",
       "composer_action_needs_empty": "{{app}} 只能插入到空消息中。请先清空草稿。",
       "composer_action_would_resolve": "{{app}} 的文本以 /、! 或 @ 开头，或包含 $skill、文件或图片，因此会被执行而不是作为文本发送。没有插入。",
-      "composer_action_footer": "{{app}} 看不到你的草稿。它的文字按原样插入，是否发送由你决定。"
+      "composer_action_footer": "{{app}} 看不到你的草稿。它的文字按原样插入，是否发送由你决定。",
+      "appSpotLabel": "{{app}} 控件"
     },
     "chatPane": {
       "agent_list": "代理列表",
@@ -8543,7 +8547,9 @@
       "withdraw": "在终端中撤回批准",
       "terminal_hint": "请在运行 {{productName}} 的机器上，使用仪表板以外的终端执行此命令。然后选择“重新检查”。",
       "update_note": "批准仅适用于已安装的应用文件。更新改变这些文件后，请重新批准。",
-      "check_again": "重新检查"
+      "check_again": "重新检查",
+      "composer_spot_dropped": "未显示在发送按钮旁。另外两个应用正在使用这个位置。",
+      "composer_spot_setting": "选择发送按钮旁的应用"
     },
     "appDetailPage": {
       "use_cases": "使用场景",
@@ -16496,7 +16502,17 @@
         "default_session_folder_none": "无（不归档）",
         "default_session_folder_deleted": "已删除的文件夹",
         "default_session_folder_save_failed": "无法保存默认文件夹。请重试。",
-        "default_session_folder_load_failed": "无法加载侧边栏文件夹，因此这里没有列出它们。"
+        "default_session_folder_load_failed": "无法加载侧边栏文件夹，因此这里没有列出它们。",
+        "apps_beside_send": "发送按钮旁的应用",
+        "apps_beside_send_desc": "在发送按钮旁绘制控件的启动应用。列表中的前两个会获得位置。列出的不足两个时，其余位置给最先请求的应用。",
+        "apps_beside_send_empty": "还没有应用请求发送按钮旁的位置。",
+        "apps_beside_send_shown": "已显示",
+        "apps_beside_send_not_shown": "未显示",
+        "apps_beside_send_not_running": "未运行",
+        "apps_beside_send_move_up": "将 {{app}} 上移",
+        "apps_beside_send_move_down": "将 {{app}} 下移",
+        "apps_beside_send_clear": "清除顺序",
+        "apps_beside_send_failed": "无法保存发送按钮旁应用的顺序。"
       },
       "computerUsePanel": {
         "more_title": "更多",

@@ -5825,6 +5825,32 @@ on every dashboard route. A failed initial `GET /api/apps` load shows one
 `ErrorNotice` with a Retry action; a failed background refetch keeps the cached
 modules without that notice. A successful empty list renders nothing.
 
+**The composer spot (seam level 81, `rfc-app-composer-spot.md`).** Each startup mount
+sits under a `ComposerSpotCallerContext` (`app-sdk/composerSpots.ts`) naming the app, and
+only that context makes `useComposerSpots` answer: anywhere else it returns `[]`.
+`ComposerDockView` alone passes `ChatInput` an `appSpots` render prop, which draws
+`components/chat-input/AppComposerSpots` at the end of the right-hand cluster after the
+send slot; `ChatPane`, `SideChat`, `CrewChatWindow` and `CrewComposer` pass none, an
+embedded or pop-out page gets none, Split View and a new chat render no dock, and the
+region renders nothing on the phone layout. The region registers its dock (the slot key,
+`empty` and `canSend` that `ChatInput` reports, `empty` held false while an IME
+composition is open in the editor) and draws one box per holder, rendering nothing with
+no holder. The tab's one store decides the holders across docks: the listed callers of
+`dashboard.composer_spot_apps` in its order, then the unlisted callers that held a box,
+then the other unlisted callers in arrival order, capped at two
+(`allocateComposerSpots`); callers that first call in one commit arrive in name order,
+decided in one microtask. A caller left out reads `dropped: 'cap'`; once the owner's list
+has been read, `AppDetailStartup` says so with a link to the setting and
+`StartupModules` shows one notice per app, version and list value, remembered in
+`sessionStorage`, except while both holders are apps the owner's list names: the owner
+chose that drop, so no notice shows. Each box is 32px square with an inline `overflow: hidden; contain:
+layout paint`; its `role="group"` name is `components.chatInput.appSpotLabel` and the
+host draws the app's display name on native hover and focus. Native key and composition
+events stop at the box (React still dispatches them from the portal container's own
+listener), and after a click or a focus loss inside it the host refocuses the editor a
+frame later only when the editor had focus first and focus is nowhere. The hook grants
+nothing; `useHostSessions().send` keeps its own checks.
+
 A gateway-managed app's dashboard UI is a real ESM module loaded into the
 dashboard's own React tree, so it shares one React instance and the host theme
 instead of living behind an iframe boundary. `AppHost` reads `ui.entry` from the
@@ -9322,7 +9348,10 @@ trust, at the strict tier only (§40);
 level 78 adds `service` on `GET /api/gateway/live-target`, the gateway's service facts
 (§52);
 level 80 adds the page SDK's `useGuideTarget`, which marks a declared guide target
-for `app.show` (§18o).
+for `app.show` (§18o);
+level 81 adds the dashboard SDK's `useComposerSpots`, a startup component's own box beside
+the docked composer's send button, capped at two apps with the owner's
+`dashboard.composer_spot_apps` first (§18).
 Several seams
 share level 7, three share level 8, the open batch that level 10 starts shares level 10, and the backend SDK
 batches share levels 14, 17, 18, 21, 22, 24, 26, 27, 46, 52, 54, 55, 60, 61, 72 and 75, and levels 48, 62, 68, 69 and 77 have one name each and levels 70 and 71 one keyword each, so an app that needs one

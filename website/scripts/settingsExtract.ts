@@ -353,6 +353,7 @@ export const PANEL_TAB_MAP: Record<string, PanelTarget> = {
   'SessionsPerCreatorSetting.tsx': { tab: 'chat', params: { sub: 'sessions' } },
   // The Optimize prompt instructions editor ChatPanel's Composer page mounts.
   'OptimizerInstructionsSetting.tsx': { tab: 'chat', params: { sub: 'composer' } },
+  'ComposerSpotAppsSetting.tsx': { tab: 'chat', params: { sub: 'composer' } },
   // The Title instructions editor ChatPanel's Sessions page mounts.
   'TitleInstructionsSetting.tsx': { tab: 'chat', params: { sub: 'sessions' } },
   // The all-bots Sessions list switch ChatPanel's Sessions page mounts.
